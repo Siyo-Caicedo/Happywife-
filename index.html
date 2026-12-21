@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Home Team</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#e8505b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Home Team">
+<meta name="description" content="Home Team is a playful daily mission app for a husband and new dad. Each day it deals one small mission card, like making her coffee, taking the night shift or doing bath time, with points, levels, streaks and badges. It also keeps notes about what she likes and exports a calendar so the phone sends a daily reminder. Similar to a habit tracker or a daily quest game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7f3,#17121b);--card:light-dark(#ffffff,#231c29);--ink:light-dark(#241a2b,#f6eef8);--soft:light-dark(#6d5f73,#b9aac0);
+--line:light-dark(#f0e2dc,#352b3c);--brand:#e8505b;--brand2:light-dark(#ffe1dc,#3a2028);--gold:#ffb627;--ok:#2a9d8f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px}
+main{max-width:640px;margin:0 auto;padding:0 16px}
+.top{background:var(--brand);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 70px}
+.top .in{max-width:640px;margin:0 auto}
+.top h1{font-size:34px}
+.top p{margin:4px 0 0;opacity:.92}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.hud div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px 10px}
+.hud b{display:block;font-family:Fredoka,sans-serif;font-size:22px;line-height:1.1}
+.hud small{font-size:13px;opacity:.9}
+.xp{height:8px;background:rgba(255,255,255,.25);border-radius:9px;margin-top:10px;overflow:hidden}
+.xp i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .6s}
+.mission{margin-top:-52px;border-radius:24px;color:#fff;padding:22px 20px 18px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(60,20,40,.18);min-height:290px;display:flex;flex-direction:column}
+.mission .cat{font-weight:800;font-size:14px;display:flex;justify-content:space-between;gap:8px;opacity:.95}
+.mission .t{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(24px,6.4vw,32px);line-height:1.15;margin:18px 0 12px}
+.mission .tip{background:rgba(0,0,0,.16);border-radius:14px;padding:10px 12px;font-size:15px}
+.mission .acts{display:flex;gap:10px;margin-top:auto;padding-top:18px;flex-wrap:wrap}
+.mission .go{background:#fff;color:#241a2b;font-weight:800;flex:1 1 160px}
+.mission .sw{background:rgba(255,255,255,.2);color:#fff;font-weight:700;flex:0 1 auto}
+.mission .sw:disabled{opacity:.45;cursor:default}
+.mission .deco,.mission .deco2{pointer-events:none}
+.mission .deco{position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)}
+.mission .deco2{position:absolute;right:40px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.flip{animation:flip .55s ease}
+@keyframes flip{0%{transform:rotateY(90deg) scale(.95)}100%{transform:none}}
+.react{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.react button{background:rgba(255,255,255,.95);color:#241a2b;font-weight:700;font-size:15px}
+.donebox{text-align:center;padding:8px 0}
+.donebox .big{font-size:30px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;border:1px solid var(--line)}
+.card h2{font-size:21px;margin-bottom:6px}
+.card h3{font-size:17px}
+.mini{display:flex;gap:12px;align-items:center}
+.mini .dot{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;font-family:Fredoka,sans-serif;font-weight:700}
+.mini p{margin:0}
+.mini button{flex:none;background:var(--brand2);color:var(--ink);font-weight:800}
+.muted{color:var(--soft);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--brand);color:#fff;font-weight:800}
+.btn2{background:var(--brand2);color:var(--ink);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;border-radius:999px;padding:8px 14px;font-size:15px}
+.chip[aria-pressed=true]{color:#fff;border-color:transparent}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.badge{border-radius:16px;padding:12px;background:var(--bg);border:1px solid var(--line);opacity:.45}
+.badge.on{opacity:1;border-color:var(--gold);background:light-dark(#fff3d6,#3a2f18)}
+.badge b{display:block;font-family:Fredoka,sans-serif;font-size:16px}
+.badge span{font-size:13px;color:var(--soft)}
+.bars div{margin:8px 0}
+.bars .lab{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.bars .tr{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:4px}
+.bars .tr i{display:block;height:100%;border-radius:9px}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.hist li:last-child{border:0}
+.hist .d{flex:none;width:56px;color:var(--soft);font-size:13px;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:var(--soft);font-weight:800;font-size:13px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--brand)}
+section[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#241a2b;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+details{margin-top:10px}
+summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
+.pill{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;font-size:13px}
+.warn{border-color:#e8505b}
+.lvlup{position:fixed;inset:0;display:grid;place-items:center;background:rgba(23,18,27,.6);z-index:10}
+.lvlup div{background:var(--card);border-radius:24px;padding:28px 24px;text-align:center;max-width:320px}
+.lvlup .big{font-size:34px;color:var(--brand);margin:6px 0}
+.setup{padding-top:18px}
+@media(prefers-reduced-motion:reduce){.flip,.confetti i{animation:none}.xp i{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <p id="hello">Good morning</p>
+  <h1 id="lvlname">Rookie Dad</h1>
+  <div class="xp" aria-label="Progress to next level"><i id="xpbar" style="width:0"></i></div>
+  <div class="hud">
+    <div><b id="hudStreak">0</b><small>day streak</small></div>
+    <div><b id="hudPts">0</b><small>points</small></div>
+    <div><b id="hudDone">0</b><small>missions</small></div>
+  </div>
+</div></div>
+
+<main>
+<section id="v-today">
+  <div id="mission" class="mission"></div>
+  <div id="bonus"></div>
+  <div id="checkin"></div>
+</section>
+
+<section id="v-progress" hidden>
+  <div class="card" style="margin-top:-52px">
+    <h2>Your season</h2>
+    <p class="muted" id="seasonLine"></p>
+    <div class="bars" id="catBars"></div>
+  </div>
+  <div class="card"><h2>Badges</h2><div class="badges" id="badges"></div></div>
+  <div class="card"><h2>Mission log</h2><ul class="hist" id="hist"></ul></div>
+</section>
+
+<section id="v-notes" hidden>
+  <div class="card" style="margin-top:-52px">
+    <h2>Her notes</h2>
+    <p class="muted">Your cheat sheet. Missions get way easier when you know the exact coffee order. Saved as you type.</p>
+    <div id="notesForm"></div>
+  </div>
+</section>
+
+<section id="v-setup" hidden>
+  <div class="card" style="margin-top:-52px">
+    <h2>Setup</h2>
+    <label for="sHer">Her name</label>
+    <input id="sHer" placeholder="Her name or nickname" autocomplete="off">
+    <label for="sBaby">Baby's age</label>
+    <select id="sBaby">
+      <option value="n">0 to 3 months</option>
+      <option value="i">3 to 12 months</option>
+      <option value="t">1 year or older</option>
+    </select>
+    <label>Mission types</label>
+    <div class="chips" id="sCats"></div>
+    <p class="muted">For her: the first four. For the baby: the last four. Keep at least one of each for the best mix.</p>
+  </div>
+
+  <div class="card" id="notifyCard">
+    <h2>Daily notification</h2>
+    <p>One notification a day at 8:00 AM (Melbourne time) with that day's mission. Tap it to open this app. Free, and nothing goes in your calendar.</p>
+    <ol class="steps">
+      <li>Open this page in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>. Open Home Team from that new icon.</li>
+      <li>Come back here and tap <b>Turn on notifications</b>, then <b>Allow</b>.</li>
+      <li>Tap <b>Copy my notification code</b> and paste it to Claude in your Happywife project. You only do this once.</li>
+    </ol>
+    <p class="muted" id="pushStatus"></p>
+    <div class="row"><button class="btn" id="pushOn">Turn on notifications</button><button class="btn2" id="pushCopy" hidden>Copy my notification code</button></div>
+    <details>
+      <summary>Backup: Shortcuts notification</summary>
+      <ol class="steps">
+        <li>Tap <b>Copy mission list</b> below.</li>
+        <li>Open the Shortcuts app, Automation, New Automation, <b>Time of Day</b>, pick your time, Daily, choose <b>Run Immediately</b>.</li>
+        <li>Add action <b>Text</b> and paste the list.</li>
+        <li>Add <b>Split Text</b> (by New Lines), then <b>Get Item from List</b> set to <b>Random Item</b>, then <b>Show Notification</b> with the item.</li>
+      </ol>
+      <button class="btn2" id="copyList">Copy mission list</button>
+      <p class="muted">The random pick won't match the card in this app. Tapping it opens Shortcuts, not this app.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Why these missions</h2>
+    <ul>
+      <li><b>Small things, often.</b> Gottman's research on couples finds that everyday small moments of turning toward each other matter more than big gestures.</li>
+      <li><b>The baby years are a stress test.</b> In his study of new parents, about two thirds of couples reported more conflict and less closeness after the first baby. Couples where the dad was more involved in baby care did better.</li>
+      <li><b>Feeling it's fair matters more than hours.</b> A large German panel found that perceived unfairness in chores and childcare, not the exact split, predicted her drop in satisfaction. That's why "Own the list" missions ask you to fully own a task, not just help when asked.</li>
+      <li><b>Thanks keeps love going.</b> Studies by Algoe and colleagues found that partners who feel appreciated become more appreciative and more committed.</li>
+      <li><b>Quiet help counts.</b> Support people don't notice can reduce stress without making them feel indebted. So "Did it secretly" earns full points.</li>
+      <li><b>Sleep is gold.</b> Protecting one long block of sleep for her beats lots of small help scattered through the night.</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h2>When it's more than tired</h2>
+    <p>Baby blues fade within about two weeks. If she seems hopeless, can't sleep even when the baby sleeps, stops enjoying things, feels like a bad mom, or is scared of her own thoughts, that's not something missions fix. Gently suggest she talk to her doctor, and offer to go with her. Dads can get postpartum depression too.</p>
+    <p><b>PANDA</b> (perinatal anxiety and depression, for mums and dads): <b>1300 726 306</b><br>
+    <a href="https://www.panda.org.au/">panda.org.au</a><br>
+    <b>Lifeline</b>, 24/7 crisis support: <b>13 11 14</b></p>
+    <p>If she talks about harming herself or the baby, call <b>000</b> right away.</p>
+  </div>
+
+  <div class="card">
+    <h2>Reset</h2>
+    <p class="muted">Erases points, log and notes.</p>
+    <button class="btn2" id="resetBtn">Start over</button>
+    <div id="resetConfirm" hidden class="row" style="margin-top:10px"><span>Sure? This can't be undone.</span><button class="btn" id="resetYes">Yes, erase</button><button class="btn2" id="resetNo">Keep</button></div>
+  </div>
+</section>
+</main>
+
+<nav aria-label="Main">
+  <button data-v="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6C19 16.5 12 21 12 21z"/></svg>Today</button>
+  <button data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Progress</button>
+  <button data-v="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Her notes</button>
+  <button data-v="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Setup</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Mission library. c = category, t = mission, h = pro tip, e = effort (1 quick, 2 medium, 3 epic),
+// a = baby ages it fits (n = 0-3 months, i = 3-12 months, t = 1 year+). No a = any age.
+window.CATEGORIES = {
+  words:    { group: "her",  name: "Say it",          color: "#e8505b", blurb: "Appreciation she can hear" },
+  rest:     { group: "her",  name: "Recharge her",    color: "#f08a4b", blurb: "Rest, comfort, me-time" },
+  connect:  { group: "her",  name: "Just us two",     color: "#9b5de5", blurb: "Fun and closeness" },
+  surprise: { group: "her",  name: "Tiny surprise",   color: "#f15bb5", blurb: "Small, unexpected gestures" },
+  night:    { group: "baby", name: "Sleep shift",     color: "#3a86ff", blurb: "Protect her sleep" },
+  baby:     { group: "baby", name: "Solo dad duty",   color: "#00a6a6", blurb: "Hands-on baby care" },
+  load:     { group: "baby", name: "Own the list",    color: "#2a9d8f", blurb: "Take over the mental load" },
+  home:     { group: "baby", name: "House reset",     color: "#6a994e", blurb: "Chores before she sees them" }
+};
+
+window.MISSIONS = [
+// ---------- SAY IT: appreciation ----------
+{c:"words",s:"Text her a mom compliment",e:1,t:"Text her one specific thing she did as a mom this week that impressed you.",h:"Specific beats generic. 'You stayed so calm at 3am' lands better than 'you're a great mom'."},
+{c:"words",s:"Thank her for unseen work",e:1,t:"Thank her out loud for something nobody notices (packing the bag, tracking feeds, remembering appointments).",h:"Gratitude for invisible work is the kind that makes people feel seen."},
+{c:"words",s:"Tell her she's attractive",e:1,t:"Tell her one thing you find attractive about her today. Not about the baby, about her.",h:""},
+{c:"words",s:"Send her a pre-baby photo",e:1,t:"Send her a photo of you two from before the baby with one line about that day.",h:""},
+{c:"words",s:"Hide a sticky note for her",e:2,t:"Write a sticky note and leave it where she'll find it later (mirror, coffee jar, her phone case).",h:"Hide it. Being found later is half the fun."},
+{c:"words",s:"Brag about her in public",e:1,t:"In front of someone else (family, friend, the baby), brag about her.",h:"Public praise counts double."},
+{c:"words",s:"Ask about her hardest part",e:1,t:"Ask: 'What was the hardest part of your day?' Then just listen. No fixing.",h:"Nod, ask one follow-up, resist solutions unless she asks."},
+{c:"words",s:"\"I've got the rest today\"",e:1,t:"Tell her: 'You don't have to do anything else today. I've got the rest.' Then actually do it.",h:""},
+{c:"words",s:"Voice note: I'd marry you again",e:2,t:"Record a 30-second voice note saying why you'd marry her again.",h:""},
+{c:"words",s:"Ask what to take off her plate",e:1,t:"Ask her: 'What's one thing I could take off your plate this week?' Write it down and own it.",h:"This is the single most useful question in the app."},
+{c:"words",s:"Notice something she changed",e:1,t:"Notice something she changed (hair, outfit, a corner of the house) and mention it.",h:""},
+{c:"words",s:"Read her 3 things you love",e:2,t:"Write three things you love about her in your phone notes. Read them to her tonight.",h:""},
+{c:"words",s:"Say \"That makes total sense\"",e:1,t:"When she vents today, say 'That makes total sense' before anything else.",h:"Validation first. It's the cheat code."},
+{c:"words",s:"Ask about her non-baby world",e:1,t:"Ask about something in her world that isn't the baby: a friend, a show, a goal.",h:"She's still a whole person. Remind her you know it."},
+{c:"words",s:"Write her a paper letter",e:3,t:"Write her a real letter (paper!) about this chapter of your life together. Give it to her this weekend.",h:"Keep it. These become treasures."},
+{c:"words",s:"Say \"I'm proud of you\"",e:1,t:"Say 'I'm proud of you' and say exactly what for.",h:""},
+{c:"words",s:"Apologize, no \"but\"",e:1,t:"Apologize for one small thing you've been meaning to, with no 'but'.",h:""},
+
+// ---------- RECHARGE HER: rest & pamper ----------
+{c:"rest",s:"Bath for her, you take baby",e:2,t:"Run her a bath or shower setup: towel warm, phone on a speaker, you take the baby for 30 minutes.",h:"Close the door behind you. Don't knock with questions."},
+{c:"rest",s:"Bring her water and a snack",e:1,t:"Bring her water and a snack while she's feeding or resting. Don't wait to be asked.",h:"Breastfeeding makes people very thirsty. Water bottle refill = instant points."},
+{c:"rest",s:"10-minute shoulder rub",e:2,t:"Give her a 10-minute shoulder or foot rub. No strings attached.",h:"'No strings' is important. Make it about her comfort only."},
+{c:"rest",s:"Give her one hour off",e:2,t:"Give her one hour completely off: out of the house, or in a room with the door shut.",h:"Say 'take your time', and mean it."},
+{c:"rest",s:"Make her coffee her way",e:1,t:"Make her coffee or tea exactly how she likes it and bring it to her.",h:"Check her favorites in the Her Notes tab."},
+{c:"rest",s:"Book her a solo treat",e:3,t:"Book her something solo: a massage, nails, a haircut. You handle baby and logistics.",h:""},
+{c:"rest",s:"Cook her favorite meal",e:2,t:"Cook (or order) her favorite meal tonight. No dishes for her.",h:""},
+{c:"rest",s:"Let her eat a hot meal",e:1,t:"Take the baby so she can eat a meal while it's still hot.",h:"New moms rarely get to. She'll notice."},
+{c:"rest",s:"Let her sleep in",e:2,t:"Tell her to sleep in. Handle the morning routine from wake-up to breakfast.",h:""},
+{c:"rest",s:"Set up her couch time",e:1,t:"Put her phone on charge and her favorite blanket on the couch. Tell her 'sit, I've got it'.",h:""},
+{c:"rest",s:"Arrange her half-day off",e:3,t:"Arrange a half-day off for her this weekend. Grandparents or you on full duty.",h:""},
+{c:"rest",s:"Restock her resting spot",e:1,t:"Restock her nursing / resting spot: water, snacks, burp cloth, phone charger, lip balm.",h:"Do it quietly. Let her discover it."},
+{c:"rest",s:"45-minute walk with baby",e:2,t:"Take the baby on a 45-minute walk so the house is silent for her.",h:""},
+{c:"rest",s:"Show night, you hold baby",e:1,t:"Start a show she likes and bring snacks. You hold the baby.",h:""},
+{c:"rest",s:"Give her a 90-minute nap",e:2,t:"Get her a nap: put baby in the carrier and tell her you've got the next 90 minutes.",h:""},
+
+// ---------- JUST US TWO: connection & fun ----------
+{c:"connect",s:"Hug her for 20 seconds",e:1,t:"Hug her for 20 seconds today. Count silently. It feels long. Do it anyway.",h:"Long hugs actually help both of you calm down."},
+{c:"connect",s:"Phone away after bedtime",e:1,t:"Put your phone in another room for the first 20 minutes after the baby is down.",h:""},
+{c:"connect",s:"Living-room date night",e:2,t:"Have a living-room date after bedtime: takeout, candles, no baby talk for the first 15 minutes.",h:"Baby talk ban is the game. Whoever breaks it does the dishes."},
+{c:"connect",s:"Ask a dream-weekend question",e:1,t:"Ask her a fun question: 'If we had a free weekend with no kids, where would we go?'",h:""},
+{c:"connect",s:"Send an inside-joke meme",e:1,t:"Send her a meme or song that is an inside joke between you two.",h:""},
+{c:"connect",s:"Kitchen dance to your song",e:2,t:"Dance with her in the kitchen to 'your' song. Baby can watch, babies love this.",h:""},
+{c:"connect",s:"Hold her hand on the couch",e:1,t:"Sit next to her and hold her hand while you both scroll or watch TV.",h:""},
+{c:"connect",s:"Family coffee walk",e:2,t:"Plan a short family walk together, coffee in hand, no destination.",h:""},
+{c:"connect",s:"6-second kiss hello",e:1,t:"Kiss her like you mean it when you come home. Six seconds minimum.",h:"The 6-second kiss is a Gottman classic. Long enough to be a moment."},
+{c:"connect",s:"Play rose and thorn",e:2,t:"Play 'rose and thorn' tonight: each share the best and worst part of your week.",h:""},
+{c:"connect",s:"Plan a real date",e:3,t:"Plan a real date (babysitter booked, place reserved). Tell her the date, keep the rest a surprise.",h:"You handle every detail, including the sitter. That's the gift."},
+{c:"connect",s:"Pick 3 baby photos together",e:1,t:"Look through baby photos together and pick your favorite three of the week.",h:""},
+{c:"connect",s:"Start a 2-person show",e:2,t:"Start a 2-person show tonight. Rule: nobody watches ahead.",h:""},
+{c:"connect",s:"Turn toward her when she talks",e:1,t:"When she starts telling you something, stop what you're doing and turn your body toward her.",h:"Turning toward her small bids for attention is the strongest predictor of happy couples in Gottman's research."},
+{c:"connect",s:"Make a couple bucket list",e:2,t:"Make a 'when the baby is older' bucket list together: 5 things you want to do as a couple.",h:""},
+{c:"connect",s:"Recreate your first date",e:3,t:"Recreate your first date as closely as you can (at home is fine).",h:""},
+
+// ---------- TINY SURPRISE ----------
+{c:"surprise",s:"Bring her favorite snack",e:1,t:"Pick up her favorite snack or drink on your way home.",h:"See Her Notes for the exact one."},
+{c:"surprise",s:"Flowers for no reason",e:2,t:"Buy flowers. Not for an occasion. That's the point.",h:""},
+{c:"surprise",s:"Send her a treat delivery",e:1,t:"Order a small treat delivered to her (coffee, dessert) while you're at work.",h:""},
+{c:"surprise",s:"Frame a photo of her and baby",e:2,t:"Print one great photo of her with the baby and put it in a frame.",h:"Moms are usually the ones taking the photos, so they're rarely in them."},
+{c:"surprise",s:"Take 5 photos of her",e:1,t:"Take 5 photos of HER with the baby today. Candid ones. Send her the best.",h:"She's probably missing from the family camera roll. Fix that."},
+{c:"surprise",s:"Make her a silly playlist",e:2,t:"Make a playlist called something silly for her and send it.",h:""},
+{c:"surprise",s:"Clean or fuel her car",e:1,t:"Clean her car or fill her gas tank without saying anything.",h:""},
+{c:"surprise",s:"Buy a \"just for mom\" gift",e:2,t:"Buy her a 'just for mom' item: good lotion, comfy socks, a new mug.",h:""},
+{c:"surprise",s:"Plan a surprise friend visit",e:3,t:"Plan a surprise visit from a friend she misses. You handle snacks and baby.",h:""},
+{c:"surprise",s:"Chocolate on her pillow",e:1,t:"Leave her favorite chocolate on her pillow.",h:""},
+{c:"surprise",s:"Give her a sleep-in coupon",e:2,t:"Make her a 'coupon' (1 free sleep-in, 1 free night off) and give it to her.",h:"Then honor it fast. An unredeemed coupon is worse than none."},
+{c:"surprise",s:"Set up her breakfast",e:1,t:"Set up her favorite breakfast before she wakes up.",h:""},
+{c:"surprise",s:"Baby's letter to mom",e:2,t:"Write the baby's 'letter to mom' (from the baby's point of view) and leave it by the crib.",h:"Funny works great here."},
+
+// ---------- SLEEP SHIFT ----------
+{c:"night",s:"Take the first night wake-up",e:2,t:"Take the first night wake-up tonight. Change, soothe, and bring baby to her only if feeding is needed.",h:"If she breastfeeds: you do everything except the feed, including bringing baby back to bed.",a:"ni"},
+{c:"night",s:"Give her a long sleep block",e:3,t:"Offer her a protected 4-5 hour sleep block tonight. Earplugs for her, you're on duty.",h:"An unbroken stretch is worth far more than the same hours chopped up.",a:"ni"},
+{c:"night",s:"Take the 5am shift",e:2,t:"Handle the early morning shift (5am onward) so she can sleep until 8.",h:""},
+{c:"night",s:"Prep the night station",e:1,t:"Prep the night station before bed: bottles, diapers, water for her, burp cloths.",h:"",a:"ni"},
+{c:"night",s:"Do bedtime solo",e:2,t:"Do the full bedtime routine solo tonight: bath, pajamas, book, lights out.",h:"",a:"it"},
+{c:"night",s:"Agree on tonight's shifts",e:2,t:"Agree on tonight's shifts out loud at dinner, so nobody has to 'ask' at 2am.",h:"Plans made in daylight prevent fights at night."},
+{c:"night",s:"Get up first tonight",e:1,t:"Be the one who gets up first when the baby cries tonight. Every time you're awake.",h:""},
+{c:"night",s:"Nap shift this afternoon",e:2,t:"Take a nap shift this afternoon so she can nap too.",h:""},
+{c:"night",s:"Do the pumped-milk feed",e:2,t:"If she pumps, take the pumped-milk night feed so she sleeps through it.",h:"",a:"ni"},
+{c:"night",s:"Wash bottles and pump parts",e:1,t:"Wash and dry the bottles / pump parts tonight before bed.",h:"",a:"ni"},
+{c:"night",s:"Own the weekend morning",e:3,t:"Take a full weekend morning: baby is 100% yours until noon.",h:""},
+{c:"night",s:"Go first when baby fusses",e:1,t:"Tonight, when the baby fusses, don't wait to see if she'll get up. Go.",h:""},
+
+// ---------- SOLO DAD DUTY ----------
+{c:"baby",s:"Every diaper change today",e:1,t:"Do every diaper change today that happens while you're home.",h:""},
+{c:"baby",s:"Do bath time solo",e:2,t:"Do bath time tonight, start to finish, including cleanup.",h:""},
+{c:"baby",s:"30 minutes skin-to-skin",e:2,t:"Do 30 minutes of skin-to-skin or baby-wearing so she has her hands free.",h:"Skin-to-skin is good for the baby's bonding with you too.",a:"n"},
+{c:"baby",s:"Solo outing, you pack the bag",e:2,t:"Take baby out solo for an errand or walk. Pack the diaper bag yourself.",h:"Packing the bag yourself is the real mission."},
+{c:"baby",s:"Learn one of her baby skills",e:1,t:"Learn one baby skill she usually does (swaddle, a soothing trick, a song) and do it today.",h:""},
+{c:"baby",s:"Tummy time, send her a video",e:2,t:"Do tummy time / play time for 20 minutes and send her a video of it.",h:"",a:"ni"},
+{c:"baby",s:"Feed baby, clean the mess",e:2,t:"Feed the baby a meal (bottle or solids) and handle the mess after.",h:"",a:"it"},
+{c:"baby",s:"Trim the baby's nails",e:1,t:"Trim the baby's nails (carefully) or ask her to show you how.",h:""},
+{c:"baby",s:"Handle a doctor visit",e:2,t:"Take the baby to a doctor appointment yourself, or at least book and bring the questions.",h:""},
+{c:"baby",s:"Invent a new baby game",e:2,t:"Invent a new silly game with the baby and show her tonight.",h:"",a:"it"},
+{c:"baby",s:"Dress the baby today",e:1,t:"Get the baby dressed for the day. Pick the outfit yourself.",h:""},
+{c:"baby",s:"Run a full dad day",e:3,t:"Do a full 'dad day': you plan and run the baby's whole day while she does what she wants.",h:""},
+{c:"baby",s:"Read 3 books with voices",e:2,t:"Read 3 books to the baby before bed. Do the voices.",h:"",a:"it"},
+{c:"baby",s:"Burp and soothe after a feed",e:1,t:"Do the burping and soothing after the next feed so she can stretch.",h:"",a:"n"},
+
+// ---------- OWN THE LIST: mental load ----------
+{c:"load",s:"Restock diapers and wipes",e:1,t:"Check diapers, wipes and formula/snacks. Reorder what's low before she notices.",h:"Owning the whole task (notice, plan, do) is what lifts the load. Doing only when asked doesn't."},
+{c:"load",s:"Plan meals, order groceries",e:2,t:"Plan this week's dinners and do the grocery order yourself.",h:""},
+{c:"load",s:"Calendar the next checkups",e:1,t:"Put the next pediatrician visit and vaccine dates in your own calendar.",h:""},
+{c:"load",s:"Pack tomorrow's diaper bag",e:2,t:"Pack the diaper bag for tomorrow tonight.",h:""},
+{c:"load",s:"Handle the family group chat",e:1,t:"Answer the family group chat / visitor questions today so she doesn't have to.",h:"Being the 'gatekeeper' for visitors is a big help in the early months."},
+{c:"load",s:"Size up the baby's clothes",e:2,t:"Sort the baby clothes that don't fit anymore and size up the drawer.",h:"",a:"nit"},
+{c:"load",s:"Own one chore for good",e:2,t:"Pick one recurring task (laundry, bottles, trash) and tell her it's permanently yours now.",h:"Permanent ownership is the most valuable thing in this whole category."},
+{c:"load",s:"Take 2 items off her list",e:1,t:"Ask: 'What's on your mind for this week?' and take two items off her list.",h:""},
+{c:"load",s:"Finish one admin task",e:2,t:"Handle a pending admin task: insurance claim, daycare form, birth certificate, bill.",h:""},
+{c:"load",s:"Share next week's schedule",e:1,t:"Set up next week's family schedule and share it with her.",h:""},
+{c:"load",s:"Research one of her worries",e:2,t:"Research one thing she's been worried about (sleep regression, rash, daycare) and give her a short summary.",h:""},
+{c:"load",s:"Handle a date she tracks",e:1,t:"Remember a date she usually tracks (birthday gift, thank-you card) and handle it.",h:""},
+{c:"load",s:"Batch 2-3 freezer meals",e:2,t:"Make a freezer meal batch (2-3 meals) this weekend.",h:""},
+{c:"load",s:"Plan the next baby outing",e:1,t:"Plan the next outing with the baby yourself: when, what to pack, what to eat.",h:""},
+
+// ---------- HOUSE RESET ----------
+{c:"home",s:"Dishes and counters tonight",e:1,t:"Do the dishes tonight, including wiping the counters.",h:"'Wiping the counters' is where most guys lose points."},
+{c:"home",s:"Laundry, all the way put away",e:2,t:"Do a full load of laundry: wash, dry, fold AND put away.",h:"Put away is the boss level."},
+{c:"home",s:"10-minute living room tidy",e:1,t:"Do a 10-minute tidy of the living room before she comes in.",h:""},
+{c:"home",s:"Clean her bathroom",e:2,t:"Clean the bathroom she uses most.",h:""},
+{c:"home",s:"Take out all the trash",e:1,t:"Take out all the trash and recycling, including the diaper bin.",h:""},
+{c:"home",s:"Make the bed",e:1,t:"Make the bed this morning.",h:""},
+{c:"home",s:"Reset the kitchen for morning",e:2,t:"Clean the kitchen so it's 'ready for breakfast' before bed.",h:""},
+{c:"home",s:"Vacuum the main room",e:2,t:"Vacuum or sweep the main room.",h:""},
+{c:"home",s:"Empty the dishwasher",e:1,t:"Empty the dishwasher before she gets the chance.",h:""},
+{c:"home",s:"Deep clean one room",e:3,t:"Deep clean one room this weekend she's been stressed about.",h:""},
+{c:"home",s:"Tidy the baby station",e:1,t:"Clean up the baby's play area or changing station.",h:""},
+{c:"home",s:"Fresh sheets tonight",e:2,t:"Change the bedsheets and make the bed fresh for tonight.",h:"Fresh sheets after a hard week feel like a hotel."},
+{c:"home",s:"Put away 5 things",e:1,t:"Do a '5 things' sweep: put away 5 things that are out of place.",h:""}
+];
+
+// Weekly check-ins: shown on Sundays. Not a game, a gentle look at how she's really doing.
+window.CHECKINS = [
+  "Ask her, at a calm moment: 'How are you really doing? Not the baby, you.' Then listen.",
+  "Ask her: 'What's one thing that would make next week easier for you?'",
+  "Ask her: 'Is there anything I'm doing that's making things harder?' Thank her for the answer, whatever it is.",
+  "Ask her: 'When did you last have time just for yourself?' If the answer is 'I don't remember', fix that this week."
+];
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS = window.CATEGORIES, ALL = window.MISSIONS.map((m, i) => ({...m, id: i}));
+const KEY = "hometeam.v1";
+const EFFORT = {1: ["Quick win", 10], 2: ["About 15 min", 20], 3: ["Weekend epic", 40]};
+const REACT = [
+  ["loved", "She loved it", 15], ["smile", "She smiled", 8],
+  ["secret", "Did it secretly", 10], ["meh", "Didn't notice", 0]
+];
+const LEVELS = [
+  [0, "Rookie Dad"], [60, "Burp Cloth Cadet"], [150, "Diaper Ninja"], [300, "Night Shift Hero"],
+  [500, "Bottle Boss"], [800, "Master of Naps"], [1200, "Husband of the Year"], [1700, "Household Legend"],
+  [2400, "Mythical Partner"], [3300, "The One She Brags About"]
+];
+const NOTES = [
+  ["coffee", "Coffee or tea order"], ["snack", "Favorite snacks and treats"], ["flowers", "Flowers or colors she likes"],
+  ["meal", "Comfort meal / favorite takeout"], ["show", "Shows, music, podcasts"], ["friends", "Friends she misses"],
+  ["feelLoved", "What makes her feel most loved"], ["stress", "Signs she's overwhelmed"], ["wish", "Things she's mentioned wanting"]
+];
+const BADGES = [
+  ["first", "First mission", "Complete your first mission", s => s.log.length >= 1],
+  ["week", "Full week", "7 day streak", s => s.best >= 7],
+  ["month", "Unstoppable", "30 day streak", s => s.best >= 30],
+  ["nighthawk", "Night hawk", "5 sleep shift missions", s => countCat(s, "night") >= 5],
+  ["listmaster", "List master", "5 'Own the list' missions", s => countCat(s, "load") >= 5],
+  ["poet", "Smooth talker", "5 'Say it' missions", s => countCat(s, "words") >= 5],
+  ["ninja", "Secret agent", "3 missions done secretly", s => s.log.filter(l => l.r === "secret").length >= 3],
+  ["hit", "She loved it", "10 missions she loved", s => s.log.filter(l => l.r === "loved").length >= 10],
+  ["epic", "Epic mode", "Finish a weekend epic", s => s.log.some(l => (ALL[l.m] || {}).e === 3)],
+  ["allround", "All-rounder", "Every mission type at least once", s => Object.keys(CATS).every(c => countCat(s, c) >= 1)],
+  ["bonus", "Overachiever", "10 bonus quick wins", s => s.log.filter(l => l.b).length >= 10],
+  ["fifty", "Half century", "50 missions", s => s.log.length >= 50]
+];
+function countCat(s, c) { return s.log.filter(l => (ALL[l.m] || {}).c === c).length; }
+
+// ---------- state ----------
+const fresh = () => ({ v: 1, her: "", baby: "n", time: "08:00", cats: Object.keys(CATS), notes: {}, log: [], swaps: {}, best: 0, updated: 0 });
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) S = {...fresh(), ...JSON.parse(raw)}; } catch (e) {}
+let db = null, dbDoc = null;
+function save() {
+  S.updated = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (dbDoc) dbDoc.set(JSON.parse(JSON.stringify(S))).catch(() => {});
+}
+
+// ---------- dates ----------
+const pad = n => String(n).padStart(2, "0");
+const dkey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => dkey(new Date());
+const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const dayNum = k => Math.round((parseKey(k) - new Date(2026, 0, 1)) / 864e5);
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return dkey(d); };
+
+// ---------- deterministic daily deal ----------
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function pool(quickOnly) {
+  return ALL.filter(m => S.cats.includes(m.c) && (!m.a || m.a.includes(S.baby)) && (!quickOnly || m.e === 1));
+}
+function shuffled(list, seed) {
+  const a = list.slice(), r = rng(seed);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function weekend(k) { const d = parseKey(k).getDay(); return d === 0 || d === 6; }
+// Main mission for a date: walk through a shuffled deck so nothing repeats until the deck runs out.
+// Weekend epics only land on Saturday/Sunday.
+function dealt(k, quick) {
+  const p = pool(quick); if (!p.length) return null;
+  const tag = (quick ? "q" : "m") + S.baby + S.cats.join("");
+  const n = dayNum(k), cyc = Math.floor(n / p.length);
+  const deck = shuffled(p, hash(tag + cyc));
+  for (let step = 0; step < deck.length; step++) {
+    const m = deck[(n + step) % deck.length];
+    if (m.e === 3 && !weekend(k)) continue;
+    return m;
+  }
+  return deck[n % deck.length];
+}
+window.__deal = k => (dealt(k, false) || {}).t;  // used by tests to compare with the widget
+function missionFor(k) {
+  const sw = S.swaps[k];
+  if (sw && sw.ids && sw.ids.length) { const m = ALL[sw.ids[sw.ids.length - 1]]; if (m) return m; }
+  return dealt(k, false);
+}
+function bonusFor(k) {
+  const main = missionFor(k), b = dealt(addDays(k, 400), true);
+  if (b && main && b.id === main.id) return dealt(addDays(k, 401), true);
+  return b;
+}
+
+// Swap: weighted toward mission types she reacted well to.
+function catScore(c) {
+  const ls = S.log.filter(l => (ALL[l.m] || {}).c === c && !l.b);
+  let s = 1; ls.forEach(l => s += l.r === "loved" ? .6 : l.r === "smile" ? .3 : l.r === "meh" ? -.25 : .1);
+  return Math.max(.3, Math.min(4, s));
+}
+function swap() {
+  const k = today(), used = S.swaps[k] || {ids: []};
+  if (used.ids.length >= 2) return;
+  const cur = missionFor(k), recent = new Set(S.log.slice(-30).map(l => l.m));
+  const p = pool(false).filter(m => m.id !== cur.id && !recent.has(m.id) && (m.e < 3 || weekend(k)) && !used.ids.includes(m.id));
+  if (!p.length) return;
+  const w = p.map(m => catScore(m.c)), tot = w.reduce((a, b) => a + b, 0);
+  let x = Math.random() * tot, pick = p[0];
+  for (let i = 0; i < p.length; i++) { x -= w[i]; if (x <= 0) { pick = p[i]; break; } }
+  used.ids.push(pick.id); S.swaps[k] = used;
+  // keep only recent swap records
+  Object.keys(S.swaps).forEach(d => { if (d < addDays(k, -3)) delete S.swaps[d]; });
+  save(); renderToday(true);
+}
+
+// ---------- scoring ----------
+const points = () => S.log.reduce((a, l) => a + l.p, 0);
+function level(p) { let i = 0; LEVELS.forEach((L, j) => { if (p >= L[0]) i = j; }); return i; }
+function streak() {
+  const days = new Set(S.log.filter(l => !l.b).map(l => l.d));
+  let k = today(), n = 0;
+  if (!days.has(k)) k = addDays(k, -1);  // today not done yet doesn't break it
+  let grace = 0;
+  // one missed day per calendar week is forgiven (a "freeze"), so one bad night doesn't wipe it.
+  while (true) {
+    if (days.has(k)) { n++; k = addDays(k, -1); continue; }
+    if (grace === 0 && n > 0 && days.has(addDays(k, -1))) { grace = 1; k = addDays(k, -1); continue; }
+    break;
+  }
+  return n;
+}
+
+// ---------- rendering ----------
+function hud() {
+  const p = points(), li = level(p), st = streak();
+  if (st > S.best) { S.best = st; save(); }
+  const lo = LEVELS[li][0], hi = (LEVELS[li + 1] || [lo + 1000])[0];
+  $("lvlname").textContent = "Level " + (li + 1) + ": " + LEVELS[li][1];
+  $("xpbar").style.width = Math.min(100, (p - lo) / (hi - lo) * 100) + "%";
+  $("hudStreak").textContent = st; $("hudPts").textContent = p; $("hudDone").textContent = S.log.filter(l => !l.b).length;
+  const h = new Date().getHours(), hi2 = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  $("hello").textContent = hi2 + ". " + (S.her ? "Today's mission for " + S.her + "'s happiness:" : "Here's today's mission:");
+  return li;
+}
+function herize(t) { return S.her ? t.replace(/\bher\b(?! own)/, S.her).replace(/^Tell her/, "Tell " + S.her) : t; }
+
+function renderToday(anim) {
+  const k = today(), m = missionFor(k), box = $("mission");
+  if (!m) { box.style.background = "#6d5f73"; box.innerHTML = "<div class='t'>Pick at least one mission type in Setup.</div>"; return; }
+  const cat = CATS[m.c], done = S.log.find(l => l.d === k && !l.b), swapsLeft = 2 - ((S.swaps[k] || {ids: []}).ids.length);
+  box.style.background = cat.color;
+  const pts = EFFORT[m.e][1];
+  if (!done) {
+    box.innerHTML = `<span class="deco"></span><span class="deco2"></span>
+      <div class="cat"><span>${esc(cat.group === "her" ? "For her" : "Baby team")} · ${esc(cat.name)}</span><span class="pill">${esc(EFFORT[m.e][0])} · +${pts}</span></div>
+      <div class="t">${esc(herize(m.t))}</div>
+      ${m.h ? `<div class="tip"><b>Pro tip:</b> ${esc(m.h)}</div>` : ""}
+      <div class="acts" id="acts">
+        <button class="go" id="doneBtn">Mission done</button>
+        <button class="sw" id="swapBtn" ${swapsLeft <= 0 ? "disabled" : ""}>Swap (${swapsLeft})</button>
+      </div>`;
+    $("doneBtn").onclick = () => askReaction(m, false);
+    $("swapBtn").onclick = swap;
+  } else {
+    const r = REACT.find(x => x[0] === done.r);
+    box.innerHTML = `<span class="deco"></span><span class="deco2"></span>
+      <div class="cat"><span>${esc(cat.name)}</span><span class="pill">+${done.p} points</span></div>
+      <div class="donebox"><div class="big" style="margin-top:26px">Mission complete</div>
+      <p>${esc(herize(m.t))}</p><p><b>${esc(r ? r[1] : "")}</b></p>
+      <p>New mission tomorrow. Want more? Try the bonus below.</p></div>`;
+  }
+  if (anim) { box.classList.remove("flip"); void box.offsetWidth; box.classList.add("flip"); }
+  renderBonus(); renderCheckin(); hud();
+}
+
+function askReaction(m, isBonus) {
+  const host = isBonus ? $("bonusActs") : $("acts");
+  host.outerHTML = `<div class="react" id="${isBonus ? "bonusActs" : "acts"}">${REACT.map(r => `<button data-r="${r[0]}">${esc(r[1])}</button>`).join("")}</div>`;
+  const el = $(isBonus ? "bonusActs" : "acts");
+  if (isBonus) el.querySelectorAll("button").forEach(b => { b.style.background = "var(--brand2)"; b.style.color = "var(--ink)"; });
+  el.querySelectorAll("button").forEach(b => b.onclick = () => complete(m, b.dataset.r, isBonus));
+}
+
+function complete(m, r, isBonus) {
+  const before = level(points());
+  const base = isBonus ? 5 : EFFORT[m.e][1], bonus = (REACT.find(x => x[0] === r) || [0, 0, 0])[2];
+  S.log.push({d: today(), m: m.id, r, p: base + bonus, b: isBonus ? 1 : 0, t: Date.now()});
+  save(); confetti();
+  const msgs = ["Legend.", "She's lucky. You're luckier.", "Points secured.", "That's how it's done.", "Smooth."];
+  toast(msgs[Math.floor(Math.random() * msgs.length)] + " +" + (base + bonus));
+  renderToday(false); renderProgress();
+  const after = level(points());
+  if (after > before) levelUp(after);
+}
+
+function renderBonus() {
+  const k = today(), b = bonusFor(k), main = S.log.find(l => l.d === k && !l.b);
+  if (!b || !main) { $("bonus").innerHTML = main ? "" : `<div class="card mini"><div class="dot" style="background:var(--gold)">+5</div><p class="muted">Finish today's mission to unlock a bonus quick win.</p></div>`; return; }
+  const done = S.log.find(l => l.d === k && l.b), cat = CATS[b.c];
+  $("bonus").innerHTML = `<div class="card"><div class="mini"><div class="dot" style="background:${cat.color}">+5</div>
+    <div><h3>Bonus quick win</h3><p>${esc(herize(b.t))}</p></div></div>
+    ${done ? `<p class="muted" style="margin:10px 0 0">Bonus done. Overachiever.</p>` : `<div class="row" id="bonusActs" style="margin-top:10px"><button class="btn2" id="bonusBtn">Done</button></div>`}</div>`;
+  if (!done) $("bonusBtn").onclick = () => askReaction(b, true);
+}
+
+function renderCheckin() {
+  const d = new Date();
+  if (d.getDay() !== 0) { $("checkin").innerHTML = ""; return; }
+  const q = window.CHECKINS[Math.floor(dayNum(today()) / 7) % window.CHECKINS.length];
+  $("checkin").innerHTML = `<div class="card"><h3>Sunday check-in</h3><p>${esc(q)}</p><p class="muted">No points for this one. It's the most important card of the week.</p></div>`;
+}
+
+function renderProgress() {
+  const p = points(), li = level(p);
+  const next = LEVELS[li + 1];
+  $("seasonLine").textContent = `${S.log.filter(l => !l.b).length} missions, ${p} points, best streak ${S.best} days.` + (next ? ` ${next[0] - p} points to "${next[1]}".` : " Max level. Respect.");
+  $("catBars").innerHTML = Object.entries(CATS).map(([c, v]) => {
+    const n = countCat(S, c), loved = S.log.filter(l => (ALL[l.m] || {}).c === c && l.r === "loved").length;
+    const max = Math.max(5, ...Object.keys(CATS).map(x => countCat(S, x)));
+    return `<div><div class="lab"><span>${esc(v.name)}</span><span>${n} done${loved ? ` · ${loved} loved` : ""}</span></div><div class="tr"><i style="width:${n / max * 100}%;background:${v.color}"></i></div></div>`;
+  }).join("");
+  $("badges").innerHTML = BADGES.map(b => `<div class="badge ${b[3](S) ? "on" : ""}"><b>${esc(b[1])}</b><span>${esc(b[2])}</span></div>`).join("");
+  const rows = S.log.slice(-25).reverse();
+  $("hist").innerHTML = rows.length ? rows.map(l => {
+    const m = ALL[l.m] || {t: "?"}, r = REACT.find(x => x[0] === l.r);
+    const d = parseKey(l.d).toLocaleDateString(undefined, {month: "short", day: "numeric"});
+    return `<li><span class="d">${esc(d)}</span><span>${esc(m.t)}<br><span class="muted">${esc(r ? r[1] : "")} · +${l.p}${l.b ? " · bonus" : ""}</span></span></li>`;
+  }).join("") : `<li class="muted">Nothing yet. Today's the day.</li>`;
+}
+
+function renderNotes() {
+  $("notesForm").innerHTML = NOTES.map(([k, lab]) => `<label for="n_${k}">${esc(lab)}</label><textarea id="n_${k}" rows="2"></textarea>`).join("");
+  NOTES.forEach(([k]) => { const el = $("n_" + k); el.value = S.notes[k] || ""; el.oninput = () => { S.notes[k] = el.value; saveSoon(); }; });
+}
+let st; function saveSoon() { clearTimeout(st); st = setTimeout(save, 500); }
+
+function renderSetup() {
+  $("sHer").value = S.her; $("sBaby").value = S.baby;
+  $("sCats").innerHTML = Object.entries(CATS).map(([c, v]) => `<button class="chip" data-c="${c}" aria-pressed="${S.cats.includes(c)}" style="${S.cats.includes(c) ? "background:" + v.color : ""}">${esc(v.name)}</button>`).join("");
+  $("sCats").querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const c = b.dataset.c;
+    S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c];
+    if (!S.cats.length) { S.cats = [c]; toast("Keep at least one type on."); }
+    save(); renderSetup(); renderToday(false);
+  });
+}
+$("sHer").oninput = () => { S.her = $("sHer").value.trim().slice(0, 30); saveSoon(); hud(); };
+$("sBaby").onchange = () => { S.baby = $("sBaby").value; save(); renderToday(false); };
+
+
+// ---------- push notifications ----------
+const VAPID = "BFJn5McQmF8gd_gg90aipcaPnglc-z5IraENegFt-3eVQeSm32y3j0-BnTyDyHZyvjKOGF0gLhoiZCjLW-W7kKA";
+async function copy(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); } catch (e) { toast("Copy was blocked. Long-press the code below and copy it."); }
+}
+const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), raw = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
+let swReg = null;
+async function pushState() {
+  const st = $("pushStatus"), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { st.textContent = standalone ? "This iPhone can't get web notifications. It needs iOS 16.4 or later." : "Step 1 first: open Home Team from its Home Screen icon."; $("pushOn").hidden = true; return; }
+  const sub = swReg && await swReg.pushManager.getSubscription();
+  if (sub) { st.textContent = "Notifications are on for this phone. If you haven't yet, copy your code and send it to Claude."; $("pushOn").hidden = true; $("pushCopy").hidden = false; }
+  else { st.textContent = Notification.permission === "denied" ? "Notifications are blocked. Turn them on in iPhone Settings, Notifications, Home Team." : ""; $("pushOn").hidden = false; $("pushCopy").hidden = true; }
+}
+$("pushOn").onclick = async () => {
+  try {
+    if (await Notification.requestPermission() !== "granted") { toast("Notifications not allowed."); return pushState(); }
+    swReg = swReg || await navigator.serviceWorker.ready;
+    await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID) });
+    toast("Notifications on. Now copy your code."); pushState();
+  } catch (e) { toast("Couldn't turn on: " + e.message); }
+};
+$("pushCopy").onclick = async () => {
+  const sub = swReg && await swReg.pushManager.getSubscription();
+  if (sub) copy("HOMETEAM-PUSH " + JSON.stringify(sub), "Code copied. Paste it to Claude.");
+};
+$("copyList").onclick = () => copy(pool(false).filter(m => m.e < 3).map(m => herize(m.t)).join("\n"), "Mission list copied.");
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r => { swReg = r; pushState(); }).catch(() => pushState()); else pushState();
+
+// ---------- reset ----------
+$("resetBtn").onclick = () => { $("resetConfirm").hidden = false; };
+$("resetNo").onclick = () => { $("resetConfirm").hidden = true; };
+$("resetYes").onclick = () => { S = fresh(); save(); $("resetConfirm").hidden = true; renderAll(); toast("Fresh start."); };
+
+// ---------- fx ----------
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2600); }
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.createElement("div"); box.className = "confetti";
+  const cols = ["#e8505b", "#ffb627", "#9b5de5", "#3a86ff", "#2a9d8f", "#f15bb5"];
+  box.innerHTML = Array.from({length: 60}, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * cols.length)]};animation-delay:${Math.random() * .5}s;animation-duration:${1.2 + Math.random()}s"></i>`).join("");
+  document.body.appendChild(box); setTimeout(() => box.remove(), 2800);
+}
+function levelUp(li) {
+  const el = document.createElement("div"); el.className = "lvlup";
+  el.innerHTML = `<div><p>Level up</p><div class="big">${esc(LEVELS[li][1])}</div><p>Level ${li + 1} unlocked.</p><button class="btn">Nice</button></div>`;
+  document.body.appendChild(el); el.querySelector("button").onclick = () => el.remove(); el.querySelector("button").focus();
+}
+
+// ---------- nav ----------
+function show(v) {
+  ["today", "progress", "notes", "setup"].forEach(x => $("v-" + x).hidden = x !== v);
+  document.querySelectorAll("nav button").forEach(b => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (v === "progress") renderProgress();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+function renderAll() { renderToday(false); renderProgress(); renderNotes(); renderSetup(); }
+renderAll();
+if (!S.her && !S.log.length) show("setup");
+
+// ---------- cloud save (Claude artifact db), falls back to this device only ----------
+(async () => {
+  try {
+    if (!window.claude) return;
+    db = await window.claude.use("db"); const user = await window.claude.use("user");
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const ref = db.doc("data/users/" + id + "/state");
+    const snap = await ref.get();
+    if (snap.exists) {
+      const remote = snap.data();
+      if ((remote.updated || 0) > (S.updated || 0)) { S = {...fresh(), ...JSON.parse(JSON.stringify(remote))}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderAll(); }
+      dbDoc = ref; if ((S.updated || 0) > (remote.updated || 0)) save();
+    } else if (!(snap.metadata && snap.metadata.fromCache)) { dbDoc = ref; if (S.updated) save(); }
+  } catch (e) {}
+})();
+
+// refresh the card if the app stays open past midnight
+let lastDay = today();
+setInterval(() => { if (today() !== lastDay) { lastDay = today(); renderToday(true); } }, 60000);
+}
+</script>
+</body>
+</html>
