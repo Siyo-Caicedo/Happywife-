@@ -98,6 +98,12 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
 ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
 .pill{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;font-size:13px}
 .warn{border-color:#e8505b}
+.night{background:#2b2350;color:#fff;border:0}
+.night h2{color:#ffd36e}
+.night blockquote{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);font-family:Fredoka,Nunito,sans-serif;font-size:19px;line-height:1.3}
+.night blockquote small{display:block;font-family:Nunito,sans-serif;font-size:13px;font-weight:800;opacity:.75;margin-bottom:4px}
+.night .muted{color:#d9d2f0}
+.night .btn2{background:rgba(255,255,255,.14);color:#fff}
 .lvlup{position:fixed;inset:0;display:grid;place-items:center;background:rgba(23,18,27,.6);z-index:10}
 .lvlup div{background:var(--card);border-radius:24px;padding:28px 24px;text-align:center;max-width:320px}
 .lvlup .big{font-size:34px;color:var(--brand);margin:6px 0}
@@ -121,6 +127,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
 <section id="v-today">
   <div id="mission" class="mission"></div>
   <div id="bonus"></div>
+  <div id="words"></div>
   <div id="checkin"></div>
 </section>
 
@@ -373,6 +380,92 @@ window.CHECKINS = [
   "Ask her: 'When did you last have time just for yourself?' If the answer is 'I don't remember', fix that this week."
 ];
 
+// Nightly words: one line about her as a mum, one to make her feel appreciated. A new pair every night.
+window.MUM_LINES = [
+  "Watching you with our baby today, I kept thinking: they got the best mum there is.",
+  "You make hard things look calm. I know they aren't. That's what makes it so impressive.",
+  "Our baby lights up when you walk in. That's not luck, that's you.",
+  "You notice what our baby needs before I even see something's wrong. That amazes me.",
+  "You're doing this on almost no sleep and you're still so gentle with them. I see it.",
+  "Our baby is so lucky to have you as their mum.",
+  "I love the way you talk to our baby. They're going to grow up feeling so loved.",
+  "You've learned more in these months than most people learn in years. I'm proud of you.",
+  "Even on the hard days you never stop being kind to them. That's the whole job, and you're nailing it.",
+  "When I see you rocking our baby to sleep, I fall for you all over again.",
+  "Your instincts are good. You're a natural, even when it doesn't feel like it.",
+  "You're not just looking after our baby, you're making them feel safe. That's huge.",
+  "I hope you know how good you are at this. Because you really are.",
+  "Our baby is healthy and happy because of everything you do, day and night.",
+  "You are exactly the mum our baby needs.",
+  "Becoming a mum hasn't changed who you are. You're still you, just even stronger.",
+  "The patience you have at 3am is something I really admire.",
+  "I watched you settle them today in seconds. You're a pro.",
+  "Every little milestone our baby hits has your fingerprints all over it.",
+  "You read our baby better than any book or app ever could.",
+  "One day our kid will know how hard you worked for them. I already know.",
+  "You're doing an amazing job. Not a good job. An amazing one.",
+  "You give our baby so much of yourself. I see how much it takes.",
+  "You're the calm in our house. Our baby feels it, and so do I.",
+  "You made our baby laugh today and it was the best sound in the house.",
+  "I'm in awe of how much you've grown as a mum since day one.",
+  "A hard day doesn't make you a bad mum. You're a great mum who had a hard day.",
+  "Our baby has your heart. Lucky them.",
+  "You keep showing up, every single day and night. That's what great mums do.",
+  "You're teaching our baby what love looks like just by how you hold them.",
+  "I love seeing you as a mum. It suits you.",
+  "You handle the scary moments so well. I feel safer with you leading.",
+  "You keep track of everything: feeds, naps, appointments. You're incredible.",
+  "Nobody could love our baby the way you do.",
+  "You've been so brave through all of this, from pregnancy until now.",
+  "Our baby smiles at you differently than at anyone else. You're their favourite person.",
+  "You're still looking after everyone, even when you're running on empty. I notice.",
+  "Thank you for being such a beautiful mum to our child.",
+  "Years from now I'll tell our kid how amazing you were in these early days.",
+  "You turned into a mum so naturally. I don't think you see it, but I do."
+];
+window.THANKS_LINES = [
+  "Thank you for everything you do that nobody sees. I see it, and I'm grateful.",
+  "I don't say it enough: I appreciate you. All of you.",
+  "Our home feels like home because of you.",
+  "Thank you for carrying so much of the mental load. I'm going to take more of it.",
+  "I'm so grateful I get to do life with you.",
+  "You make my life better every single day.",
+  "Thank you for being patient with me while I learn this dad thing.",
+  "I noticed how much you did today. Thank you.",
+  "You're my favourite person. That hasn't changed, it's only grown.",
+  "Thank you for choosing me, and for choosing this life with me.",
+  "I appreciate how hard you work for our family, even when you're exhausted.",
+  "You deserve a break and I want to give you one. What would you like?",
+  "I'm proud to be your husband.",
+  "Thank you for all the little things: the planning, the remembering, the caring.",
+  "You hold our family together. I don't take that for granted.",
+  "Thank you for being so kind to me, even on the tough days.",
+  "I love you more now than the day we met.",
+  "You're beautiful. Tired, busy, and still beautiful.",
+  "I appreciate you not just as a mum, but as my partner and my best friend.",
+  "Thank you for everything you've given up for us. I know it's a lot.",
+  "Today wasn't easy and you got through it. Thank you for everything you gave.",
+  "I'm lucky. I know exactly how lucky.",
+  "Thank you for making our house warm, even on the chaotic days.",
+  "Your hard work doesn't go unnoticed. Not by me.",
+  "Thank you for being my teammate. We make a good team.",
+  "I miss us, even when you're right here. Let's get some time just for us soon.",
+  "You make everything better just by being in the room.",
+  "Thank you for trusting me with our baby. It means a lot.",
+  "You're still the most interesting person I know.",
+  "I love how much you care, about us, our baby, everyone.",
+  "The meals, the washing, the planning, the love. All of it counts. Thank you.",
+  "You make me want to be a better man.",
+  "I know you've lost a lot of time for yourself. I want to give some back.",
+  "Thank you for laughing with me, even when we're both running on no sleep.",
+  "Whatever today felt like, you were amazing in it.",
+  "Thank you for being you. Don't ever change.",
+  "I appreciate the way you make our baby and me feel loved.",
+  "You do so much and never ask for credit. So here it is: thank you.",
+  "I'd choose you again. Every time.",
+  "Thank you for being the heart of this family."
+];
+
 </script>
 <script>
 {
@@ -553,7 +646,7 @@ function renderToday(anim) {
       <p>New mission tomorrow. Want more? Try the bonus below.</p></div>`;
   }
   if (anim) { box.classList.remove("flip"); void box.offsetWidth; box.classList.add("flip"); }
-  renderBonus(); renderCheckin(); hud();
+  renderBonus(); renderWords(); renderCheckin(); hud();
 }
 
 function askReaction(m, isBonus) {
@@ -586,6 +679,22 @@ function renderBonus() {
   if (!done) $("bonusBtn").onclick = () => askReaction(b, true);
 }
 
+// ---------- tonight's words: a new pair every night, no repeats until the lists run out ----------
+function lineFor(list, n, salt) { const cyc = Math.floor(n / list.length); return shuffled(list, hash(salt + cyc))[n % list.length]; }
+function renderWords() {
+  const k = today(), n = dayNum(k) + ((S.wordSkip || {})[k] || 0) * 17, said = (S.said || {})[k];
+  const mum = lineFor(window.MUM_LINES, n, "mum"), thx = lineFor(window.THANKS_LINES, n, "thanks");
+  $("words").innerHTML = `<div class="card night"><h2>Tonight, tell her</h2>
+    <blockquote><small>As a mum</small>${esc(mum)}</blockquote>
+    <blockquote><small>To feel appreciated</small>${esc(thx)}</blockquote>
+    <p class="muted">Say it in your own words and add one real moment from today. Specific beats perfect.</p>
+    <div class="row">${said ? `<b>Said it tonight. +5</b>` : `<button class="btn" id="saidBtn">I said it</button><button class="btn2" id="wordSwap" ${((S.wordSkip || {})[k] || 0) >= 2 ? "disabled" : ""}>Different words</button>`}</div></div>`;
+  if (!said) {
+    $("saidBtn").onclick = () => { S.said = {...(S.said || {}), [k]: 1}; S.log.push({d: k, m: -1, r: "words", p: 5, b: 2, t: Date.now()}); save(); confetti(); toast("Smooth. +5"); renderToday(false); };
+    $("wordSwap").onclick = () => { S.wordSkip = {...(S.wordSkip || {}), [k]: ((S.wordSkip || {})[k] || 0) + 1}; save(); renderWords(); };
+  }
+}
+
 function renderCheckin() {
   const d = new Date();
   if (d.getDay() !== 0) { $("checkin").innerHTML = ""; return; }
@@ -605,9 +714,9 @@ function renderProgress() {
   $("badges").innerHTML = BADGES.map(b => `<div class="badge ${b[3](S) ? "on" : ""}"><b>${esc(b[1])}</b><span>${esc(b[2])}</span></div>`).join("");
   const rows = S.log.slice(-25).reverse();
   $("hist").innerHTML = rows.length ? rows.map(l => {
-    const m = ALL[l.m] || {t: "?"}, r = REACT.find(x => x[0] === l.r);
+    const m = l.m === -1 ? {t: "Told her tonight's words"} : ALL[l.m] || {t: "?"}, r = REACT.find(x => x[0] === l.r);
     const d = parseKey(l.d).toLocaleDateString(undefined, {month: "short", day: "numeric"});
-    return `<li><span class="d">${esc(d)}</span><span>${esc(m.t)}<br><span class="muted">${esc(r ? r[1] : "")} · +${l.p}${l.b ? " · bonus" : ""}</span></span></li>`;
+    return `<li><span class="d">${esc(d)}</span><span>${esc(m.t)}<br><span class="muted">${esc(r ? r[1] : "")} · +${l.p}${l.b === 1 ? " · bonus" : ""}</span></span></li>`;
   }).join("") : `<li class="muted">Nothing yet. Today's the day.</li>`;
 }
 

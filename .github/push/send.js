@@ -1,7 +1,8 @@
 // Sends the daily Home Team push. Runs from GitHub Actions; secrets come in as env vars.
 const fs = require("fs"), vm = require("vm"), path = require("path"), webpush = require("web-push");
 const ZONE = process.env.TZ_NAME || "Australia/Melbourne";
-const HOUR = +(process.env.REMINDER_HOUR || 8);
+const HOUR = +(process.env.REMINDER_HOUR || 8), EVENING = +(process.env.EVENING_HOUR || 20);
+let mode = process.env.MODE || "mission";
 const URL = process.env.APP_URL || "https://siyo-caicedo.github.io/Happywife-/";
 
 function local(date) {
@@ -12,7 +13,9 @@ function local(date) {
 const sched = process.env.SCHEDULE || "";
 if (sched) {
   const utcHour = +sched.split(" ")[1], now = new Date(), at = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), utcHour, 17));
-  if (local(at).h !== HOUR) { console.log("Not this entry:", sched, "is", local(at).h + ":17 in", ZONE); process.exit(0); }
+  const h = local(at).h;
+  if (h === HOUR) mode = "mission"; else if (h === EVENING) mode = "words";
+  else { console.log("Not this entry:", sched, "is", h + ":17 in", ZONE); process.exit(0); }
 }
 
 // Same deal as the app with default settings (all mission types, baby 0-3 months).
@@ -30,7 +33,12 @@ for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));
 let m = deck[n % deck.length];
 for (let s = 0; s < deck.length; s++) { const x = deck[(n + s) % deck.length]; if (x.e < 3 || wkend) { m = x; break; } }
 
-const payload = JSON.stringify({ title: "Today's mission: " + m.s, body: m.t, url: URL });
+// Evening: tonight's words, the same pair the app shows.
+const shuffle = (list, seed) => { const a = list.slice(), q = rng(seed); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(q() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lineFor = (list, salt) => shuffle(list, hash(salt + Math.floor(n / list.length)))[n % list.length];
+const payload = JSON.stringify(mode === "words"
+  ? { title: "Tonight, tell her", body: lineFor(ctx.window.MUM_LINES, "mum") + " " + lineFor(ctx.window.THANKS_LINES, "thanks"), url: URL }
+  : { title: "Today's mission: " + m.s, body: m.t, url: URL });
 console.log("Sending:", payload);
 let subs = []; try { subs = JSON.parse(process.env.PUSH_SUBSCRIPTIONS || "[]"); } catch (e) { console.log("PUSH_SUBSCRIPTIONS is not valid JSON"); }
 if (!Array.isArray(subs)) subs = [subs];

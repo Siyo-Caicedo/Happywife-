@@ -1,8 +1,10 @@
-name: Daily mission notification
+name: Daily mission and evening words
 on:
   schedule:
     - cron: "17 21 * * *"   # 8:17 AM Melbourne in summer time (AEDT)
     - cron: "17 22 * * *"   # 8:17 AM Melbourne in winter time (AEST)
+    - cron: "17 9 * * *"    # 8:17 PM Melbourne in summer time: tonight's words
+    - cron: "17 10 * * *"   # 8:17 PM Melbourne in winter time: tonight's words
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -20,8 +22,9 @@ jobs:
       - run: node .github/push/send.js
         env:
           SCHEDULE: ${{ github.event.schedule }}
-          VAPID_PUBLIC: BFJn5McQmF8gd_gg90aipcaPnglc-z5IraENegFt-3eVQeSm32y3j0-BnTyDyHZyvjKOGF0gLhoiZCjLW-W7kKA
+          VAPID_PUBLIC: ${{ vars.VAPID_PUBLIC }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
           REMINDER_HOUR: ${{ vars.REMINDER_HOUR || '8' }}
       # GitHub pauses scheduled jobs after 60 days without repo activity; re-enabling keeps it running.
       - if: always()
