@@ -20,9 +20,8 @@ jobs:
       - run: node .github/push/send.js
         env:
           SCHEDULE: ${{ github.event.schedule }}
-          VAPID_PUBLIC: ${{ vars.VAPID_PUBLIC }}
+          VAPID_PUBLIC: BFJn5McQmF8gd_gg90aipcaPnglc-z5IraENegFt-3eVQeSm32y3j0-BnTyDyHZyvjKOGF0gLhoiZCjLW-W7kKA
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
-          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
           REMINDER_HOUR: ${{ vars.REMINDER_HOUR || '8' }}
       # GitHub pauses scheduled jobs after 60 days without repo activity; re-enabling keeps it running.
       - if: always()

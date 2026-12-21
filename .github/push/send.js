@@ -29,9 +29,11 @@ for (let s = 0; s < deck.length; s++) { const x = deck[(n + s) % deck.length]; i
 
 const payload = JSON.stringify({ title: "Today's mission: " + m.s, body: m.t, url: URL });
 console.log("Sending:", payload);
-let subs = []; try { subs = JSON.parse(process.env.PUSH_SUBSCRIPTIONS || "[]"); } catch (e) { console.log("PUSH_SUBSCRIPTIONS is not valid JSON"); }
+// Phones that turned on notifications. A subscription is useless without VAPID_PRIVATE, which stays a secret.
+let subs = []; try { subs = JSON.parse(fs.readFileSync(path.join(__dirname, "subscriptions.json"), "utf8")); } catch (e) { console.log("subscriptions.json missing or invalid"); }
 if (!Array.isArray(subs)) subs = [subs];
 if (!subs.length) { console.log("No phone has been added yet."); process.exit(0); }
+if (!process.env.VAPID_PRIVATE) { console.log("Add the VAPID_PRIVATE secret first."); process.exit(1); }
 webpush.setVapidDetails("mailto:home-team@users.noreply.github.com", process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
 Promise.all(subs.map(s => webpush.sendNotification(s, payload, { TTL: 6 * 3600, urgency: "normal" })
   .then(res => console.log("sent", res.statusCode), err => { console.log("failed", err.statusCode, err.body); process.exitCode = 1; })));
