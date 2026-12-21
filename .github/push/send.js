@@ -22,18 +22,19 @@ const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Mat
 const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const L = local(new Date()), today = new Date(Date.UTC(L.y, L.m - 1, L.d));
 const n = Math.round((today - Date.UTC(2026, 0, 1)) / 864e5), wkend = [0, 6].includes(today.getUTCDay());
-const pool = ALL.filter(m => !m.a || m.a.includes("n")), deck = pool.slice(), r = rng(hash("mn" + Object.keys(CATS).join("") + Math.floor(n / pool.length)));
+// About 80% of days deal from acts of service (her love language).
+const SERVICE = ["rest", "night", "baby", "load", "home"], all = ALL.filter(m => !m.a || m.a.includes("n"));
+const svc = rng(hash("day" + n))() < 0.8, pool = all.filter(m => SERVICE.includes(m.c) === svc);
+const deck = pool.slice(), r = rng(hash((svc ? "s" : "o") + "mn" + Object.keys(CATS).join("") + Math.floor(n / pool.length)));
 for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
 let m = deck[n % deck.length];
 for (let s = 0; s < deck.length; s++) { const x = deck[(n + s) % deck.length]; if (x.e < 3 || wkend) { m = x; break; } }
 
 const payload = JSON.stringify({ title: "Today's mission: " + m.s, body: m.t, url: URL });
 console.log("Sending:", payload);
-// Phones that turned on notifications. A subscription is useless without VAPID_PRIVATE, which stays a secret.
-let subs = []; try { subs = JSON.parse(fs.readFileSync(path.join(__dirname, "subscriptions.json"), "utf8")); } catch (e) { console.log("subscriptions.json missing or invalid"); }
+let subs = []; try { subs = JSON.parse(process.env.PUSH_SUBSCRIPTIONS || "[]"); } catch (e) { console.log("PUSH_SUBSCRIPTIONS is not valid JSON"); }
 if (!Array.isArray(subs)) subs = [subs];
 if (!subs.length) { console.log("No phone has been added yet."); process.exit(0); }
-if (!process.env.VAPID_PRIVATE) { console.log("Add the VAPID_PRIVATE secret first."); process.exit(1); }
 webpush.setVapidDetails("mailto:home-team@users.noreply.github.com", process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
 Promise.all(subs.map(s => webpush.sendNotification(s, payload, { TTL: 6 * 3600, urgency: "normal" })
   .then(res => console.log("sent", res.statusCode), err => { console.log("failed", err.statusCode, err.body); process.exitCode = 1; })));

@@ -155,7 +155,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
     </select>
     <label>Mission types</label>
     <div class="chips" id="sCats"></div>
-    <p class="muted">For her: the first four. For the baby: the last four. Keep at least one of each for the best mix.</p>
+    <p class="muted">About 80% of daily missions are acts of service (Recharge her and the four baby types), since that is her love language. The rest keep some variety.</p>
   </div>
 
   <div class="card" id="notifyCard">
@@ -444,10 +444,17 @@ function shuffled(list, seed) {
 function weekend(k) { const d = parseKey(k).getDay(); return d === 0 || d === 6; }
 // Main mission for a date: walk through a shuffled deck so nothing repeats until the deck runs out.
 // Weekend epics only land on Saturday/Sunday.
+// Her love language is acts of service: on about 80% of days the main mission comes from these types.
+const SERVICE = ["rest", "night", "baby", "load", "home"], SERVICE_SHARE = 0.8;
 function dealt(k, quick) {
-  const p = pool(quick); if (!p.length) return null;
-  const tag = (quick ? "q" : "m") + S.baby + S.cats.join("");
-  const n = dayNum(k), cyc = Math.floor(n / p.length);
+  let p = pool(quick); if (!p.length) return null;
+  const n = dayNum(k);
+  let tag = (quick ? "q" : "m") + S.baby + S.cats.join("");
+  if (!quick) {
+    const sv = p.filter(m => SERVICE.includes(m.c)), ot = p.filter(m => !SERVICE.includes(m.c));
+    if (sv.length && ot.length) { const svc = rng(hash("day" + n))() < SERVICE_SHARE; p = svc ? sv : ot; tag = (svc ? "s" : "o") + tag; }
+  }
+  const cyc = Math.floor(n / p.length);
   const deck = shuffled(p, hash(tag + cyc));
   for (let step = 0; step < deck.length; step++) {
     const m = deck[(n + step) % deck.length];
