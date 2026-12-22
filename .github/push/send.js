@@ -40,9 +40,23 @@ const payload = JSON.stringify(mode === "words"
   ? { title: "Tonight, tell her", body: lineFor(ctx.window.MUM_LINES, "mum") + " " + lineFor(ctx.window.THANKS_LINES, "thanks"), url: URL }
   : { title: "Today's mission: " + m.s, body: m.t, url: URL });
 console.log("Sending:", payload);
-let subs = []; try { subs = JSON.parse(process.env.PUSH_SUBSCRIPTIONS || "[]"); } catch (e) { console.log("PUSH_SUBSCRIPTIONS is not valid JSON"); }
-if (!Array.isArray(subs)) subs = [subs];
-if (!subs.length) { console.log("No phone has been added yet."); process.exit(0); }
+// Phones come from two places: subscriptions.json in this repo, and the PUSH_SUBSCRIPTIONS secret.
+// Both accept the code exactly as the app copies it ("HOMETEAM-PUSH {...}"), one or several, in any mix.
+function parseCodes(text, where) {
+  const out = []; if (!text) return out;
+  const t = text.trim();
+  try { const j = JSON.parse(t); (Array.isArray(j) ? j : [j]).forEach(x => out.push(x)); return out; } catch (e) {}
+  for (const part of t.split(/HOMETEAM-PUSH\s*/).map(x => x.trim()).filter(Boolean)) {
+    try { out.push(JSON.parse(part)); } catch (e) { console.log("Could not read a phone code in " + where + ". Copy it again from the app's Setup tab."); }
+  }
+  return out;
+}
+let subs = [];
+try { subs = subs.concat(parseCodes(fs.readFileSync(path.join(__dirname, "subscriptions.json"), "utf8"), "subscriptions.json")); } catch (e) {}
+subs = subs.concat(parseCodes(process.env.PUSH_SUBSCRIPTIONS, "the PUSH_SUBSCRIPTIONS secret"));
+subs = subs.filter(x => x && x.endpoint && x.keys);
+if (!subs.length) { console.log("No phone has been added yet. Add the PUSH_SUBSCRIPTIONS secret."); process.exit(1); }
+if (!process.env.VAPID_PRIVATE) { console.log("Add the VAPID_PRIVATE secret first."); process.exit(1); }
 webpush.setVapidDetails("mailto:home-team@users.noreply.github.com", process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
 Promise.all(subs.map(s => webpush.sendNotification(s, payload, { TTL: 6 * 3600, urgency: "normal" })
   .then(res => console.log("sent", res.statusCode), err => { console.log("failed", err.statusCode, err.body); process.exitCode = 1; })));

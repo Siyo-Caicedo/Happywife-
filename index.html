@@ -171,7 +171,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
     <ol class="steps">
       <li>Open this page in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>. Open Home Team from that new icon.</li>
       <li>Come back here and tap <b>Turn on notifications</b>, then <b>Allow</b>.</li>
-      <li>Tap <b>Copy my notification code</b> and paste it to Claude in your Happywife project. You only do this once.</li>
+      <li>Tap <b>Copy my notification code</b>. On GitHub, add it as a new Actions secret named <b>PUSH_SUBSCRIPTIONS</b> (paste it exactly as copied). You only do this once.</li>
     </ol>
     <p class="muted" id="pushStatus"></p>
     <div class="row"><button class="btn" id="pushOn">Turn on notifications</button><button class="btn2" id="pushCopy" hidden>Copy my notification code</button></div>
@@ -764,7 +764,7 @@ $("pushOn").onclick = async () => {
 };
 $("pushCopy").onclick = async () => {
   const sub = swReg && await swReg.pushManager.getSubscription();
-  if (sub) copy("HOMETEAM-PUSH " + JSON.stringify(sub), "Code copied. Paste it to Claude.");
+  if (sub) copy("HOMETEAM-PUSH " + JSON.stringify(sub), "Code copied. Paste it into the PUSH_SUBSCRIPTIONS secret.");
 };
 $("copyList").onclick = () => copy(pool(false).filter(m => m.e < 3).map(m => herize(m.t)).join("\n"), "Mission list copied.");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r => { swReg = r; pushState(); }).catch(() => pushState()); else pushState();
